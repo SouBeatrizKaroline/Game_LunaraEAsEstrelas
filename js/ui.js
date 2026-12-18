@@ -14,15 +14,17 @@ class GameUI {
    const muted=window.soundEngine.toggleMute();this.$('btn-sound-toggle').textContent=muted?'♪':'♫';this.$('btn-sound-toggle').setAttribute('aria-pressed',String(muted));
    this.$('btn-sound-toggle').setAttribute('aria-label',muted?'Ativar áudio':'Silenciar áudio');
   };
-  for(const [id,key]of [['btn-touch-left','touch-left'],['btn-touch-right','touch-right'],['btn-touch-jump','touch-jump']]){
-   const button=this.$(id);let pointer=null;
-   button.addEventListener('pointerdown',e=>{if(this.game.state!=='playing'||pointer!==null)return;e.preventDefault();pointer=e.pointerId;button.setPointerCapture(pointer);this.game.input(key,true);});
-   const off=e=>{if(e.pointerId!==pointer)return;pointer=null;this.game.input(key,false);};
+  const owners=new Map();
+  this.releaseTouches=()=>owners.clear();
+  for(const [id,key]of [['btn-touch-left','touch-left'],['btn-touch-right','touch-right'],['btn-touch-run','touch-run'],['btn-touch-jump','touch-jump']]){
+   const button=this.$(id);
+   button.addEventListener('pointerdown',e=>{if(this.game.state!=='playing'||owners.has(id))return;e.preventDefault();owners.set(id,e.pointerId);button.setPointerCapture(e.pointerId);this.game.input(key,true);});
+   const off=e=>{if(e.pointerId!==owners.get(id))return;owners.delete(id);this.game.input(key,false);};
    button.addEventListener('pointerup',off);button.addEventListener('pointercancel',off);button.addEventListener('lostpointercapture',off);
   }
   document.addEventListener('keydown',e=>{
    if(e.key!=='Tab'||this.game.state==='playing')return;
-   const visible=[...document.querySelectorAll('.screen-overlay:not(.hidden) button:not(:disabled),.screen-overlay:not(.hidden) input,.screen-overlay:not(.hidden) select')];
+   const visible=[...document.querySelectorAll('.screen-overlay:not(.hidden) button:not(:disabled),.screen-overlay:not(.hidden) input,.screen-overlay:not(.hidden) select')].filter(el=>el.getClientRects().length);
    if(!visible.length)return;const first=visible[0],last=visible[visible.length-1];
    if(e.shiftKey&&(document.activeElement===first||!visible.includes(document.activeElement))){e.preventDefault();last.focus();}
    else if(!e.shiftKey&&(document.activeElement===last||!visible.includes(document.activeElement))){e.preventDefault();first.focus();}

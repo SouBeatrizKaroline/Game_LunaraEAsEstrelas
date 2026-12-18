@@ -45,13 +45,13 @@ class Game {
   this.progress.completed=[...new Set([...this.progress.completed,this.activeStage])];this.progress.unlocked=Math.max(this.progress.unlocked,Math.min(5,this.activeStage+1));
   this.save();window.soundEngine.playVictory();if(this.activeStage===5)this.ui.ending();else this.ui.completed();
  }
- clearInput(){this.held?.clear();if(this.player){this.player.keys={};this.player.buffer=0;}}
+ clearInput(){this.ui?.releaseTouches?.();this.held?.clear();if(this.player){this.player.keys={};this.player.buffer=0;}}
  input(token,down){
   const jump=['w','arrowup',' ','touch-jump'],wasJump=[...this.held].some(k=>jump.includes(k));
   if(down)this.held.add(token);else this.held.delete(token);
   this.player.keys.left=['a','arrowleft','touch-left'].some(k=>this.held.has(k));
   this.player.keys.right=['d','arrowright','touch-right'].some(k=>this.held.has(k));
-  this.player.keys.jump=jump.some(k=>this.held.has(k));this.player.keys.run=this.held.has('shift');
+  this.player.keys.jump=jump.some(k=>this.held.has(k));this.player.keys.run=this.held.has('shift')||this.held.has('touch-run');
   if(!wasJump&&this.player.keys.jump&&this.state==='playing')this.player.keys.jumpPressed=true;
  }
  bindKeys(){
@@ -92,3 +92,30 @@ class Game {
  }
 }
 window.addEventListener('DOMContentLoaded',()=>{window.gameInstance=new Game();});
+
+// Fullscreen is optional. Keep every control inside the same document.
+;(() => {
+  const root = document.documentElement;
+  const buttons = document.querySelectorAll('[data-fullscreen]');
+  const supported = document.fullscreenEnabled && root.requestFullscreen;
+  function sync() {
+    const active = Boolean(document.fullscreenElement);
+    buttons.forEach(button => {
+      button.hidden = !supported;
+      button.setAttribute('aria-pressed', String(active));
+      button.title = active ? 'Sair da tela cheia' : 'Entrar em tela cheia';
+      button.setAttribute('aria-label', button.title);
+      button.textContent = button.hasAttribute('data-compact') ? (active ? '↙' : '⛶') : (active ? 'Sair da tela cheia' : 'Tela cheia');
+    });
+  }
+  buttons.forEach(button => button.addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await root.requestFullscreen();
+    } catch {
+      button.title = 'Tela cheia indisponível neste navegador';
+    }
+  }));
+  document.addEventListener('fullscreenchange', sync);
+  sync();
+})();

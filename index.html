@@ -14,7 +14,7 @@
 </div>
 <div id="touch-controls" class="hidden">
  <div class="touch-group"><button id="btn-touch-left" aria-label="Mover para esquerda">◀</button><button id="btn-touch-right" aria-label="Mover para direita">▶</button></div>
- <button id="btn-touch-jump" aria-label="Pular">↑</button>
+ <div class="touch-group"><button id="btn-touch-run" aria-label="Correr (segure)">»</button><button id="btn-touch-jump" aria-label="Pular">↑</button></div>
 </div>
 <section id="title-screen" class="screen-overlay active" aria-labelledby="menu-title">
  <div class="title-content"><p class="eyebrow">UMA JORNADA PARA REACENDER O CÉU</p><div class="title-emblem" aria-hidden="true">✦</div><h1 id="menu-title" class="game-title">Lunara</h1><h2 class="game-subtitle">As Estrelas Perdidas</h2><p class="tagline">Uma pequena guardiã.<br>Seis caminhos. Um céu para reconstruir.</p>
@@ -33,7 +33,7 @@
  <div class="setting-row"><label for="select-particles">Partículas</label><select id="select-particles"><option value="low">Poucas</option><option value="medium">Médias</option><option value="high">Muitas</option></select></div>
  <div class="setting-row"><label for="toggle-high-contrast">Destacar fragmentos</label><input id="toggle-high-contrast" type="checkbox"></div>
  <div class="setting-row"><label for="toggle-touch">Mostrar controles na tela</label><input id="toggle-touch" type="checkbox"></div>
- </div><button id="btn-close-settings" class="btn-primary">Salvar e voltar</button></div>
+ </div><button type="button" class="btn-secondary" data-fullscreen hidden>Tela cheia</button><button id="btn-close-settings" class="btn-primary">Salvar e voltar</button></div>
 </section>
 <div id="fade-curtain" aria-hidden="true"></div>
 </main>
