@@ -10,7 +10,20 @@ class Game {
   document.addEventListener('visibilitychange',()=>{if(document.hidden){this.clearInput();this.save();if(this.state==='playing')this.ui.pause();}});
   window.addEventListener('pagehide',()=>this.save());requestAnimationFrame(t=>this.loop(t));
  }
- resize(){this.canvas.width=CONFIG.VIEWPORT.WIDTH;this.canvas.height=CONFIG.VIEWPORT.HEIGHT;}
+ resize(){
+  // Show more sky on tall screens and more trail on wide ones, without changing physics.
+  const aspect=this.canvas.clientWidth/Math.max(1,this.canvas.clientHeight);
+  if(!aspect)return;
+  const height=Math.round(Math.min(CONFIG.WORLD.HEIGHT,Math.max(CONFIG.VIEWPORT.HEIGHT,CONFIG.VIEWPORT.WIDTH/aspect),CONFIG.WORLD.WIDTH/aspect));
+  const width=Math.max(1,Math.round(height*aspect));
+  this.canvas.width=width;this.canvas.height=height;
+  const camera=this.camera;
+  camera.viewportWidth=width;camera.viewportHeight=height;
+  camera.offsetX=width*.38;camera.offsetY=height*.55;
+  camera.x=Math.max(0,Math.min(camera.worldWidth-width,this.player.x-camera.offsetX));
+  camera.y=Math.max(0,Math.min(camera.worldHeight-height,this.player.y-camera.offsetY));
+  this.draw();
+ }
  loadStage(stage){
   this.clearInput();this.activeStage=stage;this.level.init(stage);this.player=new Player(100,772);this.particles=new ParticleSystem();
   this.collectibles.init(this.level.collectiblesData);this.checkpoints.init(this.level.checkpointsData);
@@ -22,7 +35,7 @@ class Game {
    const cp=this.checkpoints.checkpoints.find(c=>c.id===record.checkpoint);
    if(cp){this.checkpoints.activeCheckpoint=cp;for(const c of this.checkpoints.checkpoints)c.isActive=c===cp;this.player.x=cp.spawnX;this.player.y=cp.y-this.player.height;}
   }
-  this.player.setStars(this.total('main'));this.camera.x=Math.max(0,this.player.x-this.camera.offsetX);this.camera.y=380;this.camera.isCutscene=false;document.getElementById('fade-curtain').classList.remove('fade-in');
+  this.player.setStars(this.total('main'));this.camera.x=Math.max(0,this.player.x-this.camera.offsetX);this.camera.y=Math.max(0,Math.min(380,this.camera.worldHeight-this.camera.viewportHeight));this.camera.isCutscene=false;document.getElementById('fade-curtain').classList.remove('fade-in');
   this.ui.update();this.draw();
  }
  total(type){
@@ -93,11 +106,19 @@ class Game {
 }
 window.addEventListener('DOMContentLoaded',()=>{window.gameInstance=new Game();});
 
-// Fullscreen is optional. Keep every control inside the same document.
+// Use a play gesture once. After Escape the player decides whether to return.
 ;(() => {
   const root = document.documentElement;
   const buttons = document.querySelectorAll('[data-fullscreen]');
   const supported = document.fullscreenEnabled && root.requestFullscreen;
+  function enterOnPlay(event) {
+    if (!event.target.closest('#btn-play, #btn-continue, [data-stage]')) return;
+    document.removeEventListener('click', enterOnPlay, true);
+    if (supported && !document.fullscreenElement) {
+      root.requestFullscreen({navigationUI:'hide'}).catch(() => sync());
+    }
+  }
+  document.addEventListener('click', enterOnPlay, true);
   function sync() {
     const active = Boolean(document.fullscreenElement);
     buttons.forEach(button => {
@@ -109,6 +130,7 @@ window.addEventListener('DOMContentLoaded',()=>{window.gameInstance=new Game();}
     });
   }
   buttons.forEach(button => button.addEventListener('click', async () => {
+    document.removeEventListener('click', enterOnPlay, true);
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
       else await root.requestFullscreen();

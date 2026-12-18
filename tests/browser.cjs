@@ -67,6 +67,8 @@ const server=http.createServer((req,res)=>{const file=path.join(root,req.url==='
  await phone.touchscreen.tap(320,794);check(await phone.evaluate(()=>gameInstance.state)==='playing','touch gameplay stays active');
  await phone.getByRole('button',{name:'Pausar jogo'}).click();await phone.getByRole('button',{name:'Como jogar',exact:true}).click();check(await phone.locator('#dialog-title').textContent()==='Como jogar','mobile help accessible');
  check(await phone.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no horizontal mobile overflow');
+ check(await phone.evaluate(()=>Math.abs(gameInstance.canvas.width/gameInstance.canvas.height-innerWidth/innerHeight)<.01),'portrait viewport fills the screen');
+ await phone.evaluate(async()=>{if(document.fullscreenElement)await document.exitFullscreen();});
  await phone.setViewportSize({width:844,height:390});await phone.getByRole('button',{name:'Voltar',exact:true}).click();check(await phone.getByRole('button',{name:'Retomar'}).isVisible(),'landscape pause accessible');
  await mobile.close();await context.close();console.log(checks+' browser assertions passed (desktop, mobile, all chapter transitions and both endings).');
  }finally{await browser.close();}
