@@ -49,13 +49,14 @@ class Game {
   return count+(type==='secret'?this.collectibles.secretsCollected:this.collectibles.mainCollected);
  }
  save(){
-  if(!this.collectibles.stars.length||this.state==='menu')return;
+  // Menu dialogs pause the backdrop too. It is not the chapter being played.
+  if(!this.journeyOpen||!this.collectibles.stars.length||this.state==='menu')return;
   this.progress.records[this.activeStage]={stars:this.collectibles.stars.filter(s=>s.collected).map(s=>s.id),checkpoint:this.checkpoints.activeCheckpoint?.id||'start'};
   this.progress.current=this.activeStage;this.saveAvailable=persist(SAVE_KEY,this.progress);
  }
  start(stage=this.progress.current,reset=false){
   if(reset){this.progress=freshProgress();persist(SAVE_KEY,this.progress);stage=0;}if(stage>this.progress.unlocked)return;
-  this.loadStage(stage);this.ui.chapter(stage);window.soundEngine.unlock();window.soundEngine.startMusic();
+  this.journeyOpen=true;this.loadStage(stage);this.ui.chapter(stage);window.soundEngine.unlock();window.soundEngine.startMusic();
  }
  enter(){this.clearInput();this.state='playing';this.ui.hideOverlays();this.ui.showGameplay(true);this.ui.update();this.save();}
  complete(){

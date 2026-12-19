@@ -61,3 +61,11 @@ body.reduce-motion *,body.reduce-motion *:before{animation:none!important;transi
 #power-status.activated{border-color:#97ffe3;box-shadow:0 0 14px #97ffe344;color:#97ffe3}
 #power-status:disabled:has(#power-dots:not(:empty)){opacity:.92}
 #power-status:disabled #power-dots{font-size:10px;line-height:1;letter-spacing:0;font-variant-numeric:tabular-nums}
+
+.memory-pages{display:grid;list-style:none;gap:.7rem;margin:1rem 0;padding:0;text-align:left}
+.memory-pages .verse{display:flex;align-items:center;gap:.8rem;border-bottom:1px solid #687da455;padding-bottom:.7rem;font-size:.95rem;line-height:1.45;color:#ced5ec}
+.memory-pages .verse span{width:1.6rem;flex-shrink:0;text-align:center;font:1.5rem Georgia,serif;color:#bdabd2}
+.memory-pages small{display:block;color:#c4bbdb}
+.memory-pages .found{color:#fff1d4}
+.memory-pages .found span{color:#e7baff;text-shadow:0 0 14px #b16eff}
+body.high-contrast .memory-pages *{color:white}

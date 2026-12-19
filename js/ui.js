@@ -57,7 +57,7 @@ class GameUI {
   this.$('gameCanvas').setAttribute('aria-hidden',String(!show));
  }
  menu(){
-  this.game.clearInput();this.game.state='menu';this.hideOverlays();this.showGameplay(false);this.$('title-screen').classList.remove('hidden');
+  this.game.journeyOpen=false;this.game.clearInput();this.game.state='menu';this.hideOverlays();this.showGameplay(false);this.$('title-screen').classList.remove('hidden');
   const saved=Object.keys(this.game.progress.records).length>0;
   this.$('btn-continue').classList.toggle('hidden',!saved);this.$('btn-play').classList.toggle('btn-secondary',saved);this.$('btn-play').classList.toggle('btn-primary',!saved);
   this.$('btn-play').textContent=saved?'Nova jornada':'Começar jornada';
@@ -94,9 +94,26 @@ class GameUI {
  }
  map(){
   if(this.game.state==='playing'||this.dialog==='pause')this.game.save();
-  const rows=CHAPTERS.map((c,i)=>'<button class="chapter-row" data-stage="'+i+'" '+(i>this.game.progress.unlocked?'disabled':'')+'><div>'+String(i+1).padStart(2,'0')+' · '+c.place+'<small>'+c.name+'</small></div><span>'+(i>this.game.progress.unlocked?'◇':this.game.progress.completed.includes(i)?'★':'→')+'</span></button>').join('');
-  this.renderDialog('map','O CAMINHO DAS ESTRELAS','Seis capítulos, um céu','<div class="constellation" aria-hidden="true">'+CHAPTERS.map((c,i)=>'<span class="chapter-node '+(this.game.progress.completed.includes(i)?'done':'')+'" style="display:grid;place-items:center">'+(i>this.game.progress.unlocked?'·':i+1)+'</span>').join('')+'</div><div class="chapter-list">'+rows+'</div>',[['Menu principal',()=>this.menu(),true]]);
+  const memories=memoryPages(this.game.progress);
+  const rows=CHAPTERS.map((c,i)=>'<button class="chapter-row" data-stage="'+i+'" '+(i>this.game.progress.unlocked?'disabled':'')+'><div>'+String(i+1).padStart(2,'0')+' · '+c.place+'<small>'+c.name+'</small>'+(i<=this.game.progress.unlocked?'<small>'+(memories[i].got?'◆ Memória encontrada':'◇ Memória a descobrir')+'</small>':'')+'</div><span>'+(i>this.game.progress.unlocked?'◇':this.game.progress.completed.includes(i)?'★':'→')+'</span></button>').join('');
+  this.renderDialog('map','O CAMINHO DAS ESTRELAS','Seis capítulos, um céu','<div class="constellation" aria-hidden="true">'+CHAPTERS.map((c,i)=>'<span class="chapter-node '+(this.game.progress.completed.includes(i)?'done':'')+'" style="display:grid;place-items:center">'+(i>this.game.progress.unlocked?'·':i+1)+'</span>').join('')+'</div><div class="chapter-list">'+rows+'</div>',[['Memórias violetas',()=>this.memories()],['Menu principal',()=>this.menu(),true]]);
   for(const b of this.$('dialog-body').querySelectorAll('[data-stage]'))b.onclick=()=>this.game.start(Number(b.dataset.stage));
+ }
+ memories(){
+  const pages=memoryPages(this.game.progress);
+  const collected=pages.filter(p=>p.got).length;
+  const index=pages.findIndex(p=>!p.got&&p.open);
+  const actions=[];
+  if(index>=0)actions.push(['Buscar no capítulo '+(index+1),()=>this.game.start(index)]);
+  if(this.game.progress.completed.includes(5))actions.push(['Rever o desfecho',()=>this.ending()]);
+  actions.push(['Voltar aos capítulos',()=>this.map(),true]);
+  const content=pages.map((page,i)=>
+   '<li class="verse'+(page.got?' found':'')+'"><span aria-hidden="true">'+(page.got?page.line[0]:'◇')+'</span>'+
+   '<div><small>'+(i+1)+' · '+CHAPTERS[i].place+'</small>'+
+   (page.got?page.line:!page.open?'Capítulo ainda fechado.':page.tip)+'</div></li>').join('');
+  this.renderDialog('memories','O PINGENTE DE LUNARA · '+collected+' / 6',collected===6?'O nome entre as folhas':'Memórias violetas',
+   '<p class="small-note">As iniciais dos versos guardam o nome da guardiã.</p><ol class="memory-pages">'+content+'</ol>',actions);
+  this.$('dialog-title').scrollIntoView({block:'nearest'});
  }
  completed(){
   const c=CHAPTERS[this.game.activeStage];this.renderDialog('complete','CAPÍTULO RESTAURADO',c.name,'<p class="stat-line">★ 5 / 5 &nbsp; ◆ '+this.game.collectibles.secretsCollected+' / 1</p><p>A constelação ganhou mais um caminho. A floresta já se lembra de um pouco mais da sua luz.</p>',[['Próximo capítulo',()=>this.game.start(this.game.activeStage+1)],['Capítulos',()=>this.map(),true]]);

@@ -50,6 +50,14 @@ const server=http.createServer((req,res)=>{const file=path.join(root,req.url==='
  await page.reload();check(await page.getByRole('button',{name:'Continuar jornada'}).isVisible(),'reload restores progress');
  check(await page.evaluate(()=>gameInstance.progress.current)===5,'menu does not overwrite resume chapter');
  check(await page.evaluate(()=>gameSettings.musicVolume)===.25,'settings persisted');
+ await page.getByRole('button',{name:'Capítulos',exact:true}).click();
+ await page.getByRole('button',{name:'Memórias violetas',exact:true}).click();
+ check(await page.locator('.verse.found').count()===6,'six collected verses after reload');
+ await page.getByRole('button',{name:'Rever o desfecho'}).click();
+ check(await page.locator('#dialog-title').textContent()==='Aurora volta a brilhar','replay from the map');
+ await page.evaluate(()=>window.dispatchEvent(new Event('pagehide')));
+ await page.reload();
+ check(await page.evaluate(()=>gameInstance.progress.current)===5,'menu dialogs cannot save the backdrop over the active chapter');
  await page.getByRole('button',{name:'Continuar jornada'}).click();await page.getByRole('button',{name:'Entrar no capítulo'}).click();
  check(await page.evaluate(()=>gameInstance.collectibles.mainCollected)===5,'revisit preserves collection');
  check(await page.evaluate(()=>gameInstance.total('main'))===30,'revisit does not double count');

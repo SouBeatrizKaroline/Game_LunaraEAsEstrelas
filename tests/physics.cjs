@@ -83,3 +83,11 @@ launch.useStarPower();
 launch.update(1/120,l);
 check(launch.x===120 && launch.vy < -600,'a stale platform or buffered jump cannot replace the impulse');
 console.log(assertions+' assertions including pendant guidance passed');
+
+const journal=vm.runInContext('freshProgress()',context);
+const pages=()=>context.memoryPages(journal);
+check(pages().filter(p=>p.open).length===1,'future hints stay hidden');
+journal.unlocked=5;
+for(const id of [5,1,3,0,4,2])journal.records[id]={stars:['secret']};
+check(pages().filter(p=>p.got).map(p=>p.line[0]).join('')==='AURORA','six memories in story order');
+console.log(assertions+' total assertions including memory pages');

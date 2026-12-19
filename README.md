@@ -29,6 +29,10 @@ python -m http.server 8000
 
 Acesse `http://localhost:8000`.
 
+### Memórias violetas
+
+Cada memória guarda um verso. Em **Capítulos**, abra **Memórias violetas** para ler os que você já encontrou e ver uma pista dos que faltam nas regiões abertas. As seis iniciais revelam o nome da guardiã. Depois de concluir a aventura, use **Rever o desfecho** para ver o final correspondente à coleção atual sem repetir a última fase.
+
 ### Controles
 
 - **A/D ou ←/→:** andar.

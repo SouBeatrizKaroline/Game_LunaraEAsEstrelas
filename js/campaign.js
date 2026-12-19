@@ -134,3 +134,18 @@ Level.prototype.drawPlatform = function(ctx,p,progress) {
  }
  ctx.restore();
 };
+
+// The six lines are a single poem. The initials appear in chapter order.
+function memoryPages(progress){
+ const lines=[
+  ['A noite coube inteira no meu pingente.', 'Suba pelo degrau estreito perto da terceira estrela.'],
+  ['Um sino debaixo da terra chamou os cogumelos.', 'Deixe o terceiro cogumelo lançar você até o galho alto.'],
+  ['Risquei no rio um caminho para os pés pequenos.', 'Antes do monólito do meio, olhe por baixo da ponte.'],
+  ['O riacho levou minha voz para a outra margem.', 'Acima das pedras centrais há um galho curto à direita.'],
+  ['Reparti minha luz com as pedras que tinham frio.', 'Na terceira ruína, salte do último degrau em direção ao alto.'],
+  ['Agora, de cada semente, nasce uma manhã.', 'Entre as duas águas, suba até a copa acima da terceira luz.']
+ ];
+ return lines.map(([line,tip],i)=>({
+  line,tip,open:i<=progress.unlocked,got:progress.records[i]?.stars.includes('secret')===true
+ }));
+}
