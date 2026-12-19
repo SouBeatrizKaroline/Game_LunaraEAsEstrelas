@@ -57,3 +57,7 @@ body.reduce-motion *,body.reduce-motion *:before{animation:none!important;transi
   .touch-group{gap:8px}
   #touch-controls button{width:clamp(44px,15vw,56px);height:clamp(44px,15vw,56px)}
 }
+
+#power-status.activated{border-color:#97ffe3;box-shadow:0 0 14px #97ffe344;color:#97ffe3}
+#power-status:disabled:has(#power-dots:not(:empty)){opacity:.92}
+#power-status:disabled #power-dots{font-size:10px;line-height:1;letter-spacing:0;font-variant-numeric:tabular-nums}

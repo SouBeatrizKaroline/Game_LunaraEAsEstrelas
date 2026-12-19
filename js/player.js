@@ -1,9 +1,14 @@
 class Player {
  constructor(x,y) { Object.assign(this,{x,y,width:38,height:48,vx:0,vy:0,isGrounded:false,isRespawning:false,facingRight:true,keys:{},stars:0,powerLevel:0,powerReady:false,powerActive:false,powerTime:0,cooldown:0,doubleJumpUsed:false,coyote:0,buffer:0,anim:0,pendant:0,bounceGrace:0,support:null}); }
  setStars(count) {this.stars=count;this.powerLevel=count>=20?3:count>=10?2:count>=5?1:0;this.powerReady=this.powerLevel>0&&this.cooldown<=0;}
+ get attractionRadius() {
+  return this.powerActive && this.powerLevel >= 3 && !this.isRespawning ? 94 : 42;
+ }
  useStarPower() {
   if(!this.powerReady||this.isRespawning)return false;
   this.powerReady=false;this.powerActive=true;this.powerTime=3;this.cooldown=6;this.vy=Math.min(this.vy,-650);this.bounceGrace=.25;this.isGrounded=false;this.doubleJumpUsed=false;
+  // Detach from moving platforms and consume any buffered ground jump.
+  this.support=null;this.coyote=this.buffer=0;this.keys.jumpPressed=false;
   window.soundEngine?.playJump();return true;
  }
  update(dt,level) {

@@ -79,7 +79,8 @@ class StarCollectible {
     const py = player.y + player.height * 0.5;
     const dist = Math.hypot(px - this.x, py - this.y);
 
-    if (dist < 42) {
+    // Memories stay optional discoveries. Only the golden fragments respond to the pendant.
+    if (dist < (this.isSecret ? 42 : player.attractionRadius ?? 42)) {
       this.isFlyingToPlayer = true;
       this.flyTimer = 0;
     }
@@ -215,6 +216,49 @@ class CollectiblesManager {
     for (const star of this.stars) {
       star.render(ctx, camera);
     }
+  }
+
+  guideTarget(player, portal) {
+    const px = player.x + player.width / 2, py = player.y + player.height / 2;
+    let closest = null, distance = Infinity;
+    for (const star of this.stars) {
+      if (star.collected || star.isSecret || star.isFlyingToPlayer) continue;
+      const d = Math.hypot(star.x - px, star.y - py);
+      if (d < distance) { closest = star; distance = d; }
+    }
+    return closest || (this.mainCollected === 5 ? portal : null);
+  }
+
+  drawGuidance(ctx, player, portal) {
+    if (player.attractionRadius <= 42) return;
+    const target = this.guideTarget(player, portal);
+    const x = player.x + player.width / 2, y = player.y + player.height / 2;
+    const radius = player.attractionRadius;
+    const phase = window.gameSettings?.reduceMotion ? 0 : player.anim;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(255, 221, 126, .42)';
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, 2 * Math.PI);
+    ctx.stroke();
+    if (target) {
+      const dy = target.y - y - (target === portal ? 36 : 0);
+      ctx.rotate(Math.atan2(dy, target.x - x));
+      ctx.fillStyle = target === portal ? '#97ffe3' : '#fff1a9';
+      for (let i = 0; i < 4; i++) {
+        const d = 36 + 15 * i + 2 * Math.sin(phase * 5 - i);
+        const size = 1.6 + i * .85;
+        ctx.beginPath();
+        ctx.moveTo(d - 1.6 * size, 0);
+        ctx.lineTo(d, -size);
+        ctx.lineTo(d + 1.6 * size, 0);
+        ctx.lineTo(d, size);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+    ctx.restore();
   }
 
   getForestProgressRatio() {

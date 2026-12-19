@@ -20,9 +20,14 @@ class Game {
   const camera=this.camera;
   camera.viewportWidth=width;camera.viewportHeight=height;
   camera.offsetX=width*.38;camera.offsetY=height*.55;
-  camera.x=Math.max(0,Math.min(camera.worldWidth-width,this.player.x-camera.offsetX));
-  camera.y=Math.max(0,Math.min(camera.worldHeight-height,this.player.y-camera.offsetY));
+  this.centerCamera();
   this.draw();
+ }
+ centerCamera(){
+  const c = this.camera;
+  c.x = Math.max(0, Math.min(c.worldWidth - c.viewportWidth, this.player.x - c.offsetX));
+  c.y = Math.max(0, Math.min(c.worldHeight - c.viewportHeight, this.player.y - c.offsetY));
+  c.shakeOffsetX = c.shakeOffsetY = c.shakeIntensity = 0;
  }
  loadStage(stage){
   this.clearInput();this.activeStage=stage;this.level.init(stage);this.player=new Player(100,772);this.particles=new ParticleSystem();
@@ -35,7 +40,7 @@ class Game {
    const cp=this.checkpoints.checkpoints.find(c=>c.id===record.checkpoint);
    if(cp){this.checkpoints.activeCheckpoint=cp;for(const c of this.checkpoints.checkpoints)c.isActive=c===cp;this.player.x=cp.spawnX;this.player.y=cp.y-this.player.height;}
   }
-  this.player.setStars(this.total('main'));this.camera.x=Math.max(0,this.player.x-this.camera.offsetX);this.camera.y=Math.max(0,Math.min(380,this.camera.worldHeight-this.camera.viewportHeight));this.camera.isCutscene=false;document.getElementById('fade-curtain').classList.remove('fade-in');
+  this.player.setStars(this.total('main'));this.centerCamera();this.camera.isCutscene=false;document.getElementById('fade-curtain').classList.remove('fade-in');
   this.ui.update();this.draw();
  }
  total(type){
@@ -84,7 +89,7 @@ class Game {
    if(this.player.respawnTime<=0){
     const cp=this.checkpoints.activeCheckpoint;this.player.x=cp.spawnX;this.player.y=cp.y-this.player.height;
     this.player.vx=this.player.vy=0;this.player.coyote=this.player.buffer=0;this.player.isGrounded=false;this.player.support=null;this.player.isRespawning=false;this.player.bounceGrace=0;document.getElementById('fade-curtain').classList.remove('fade-in');
-    this.camera.x=Math.max(0,this.player.x-this.camera.offsetX);this.camera.y=Math.max(0,this.player.y-this.camera.offsetY);
+    this.centerCamera();
    }
   }else{
    const previous=this.checkpoints.activeCheckpoint;this.checkpoints.update(dt,this.player,this.particles,window.soundEngine);if(previous!==this.checkpoints.activeCheckpoint)this.save();
@@ -101,6 +106,7 @@ class Game {
  draw(){
   const c=this.ctx,ratio=this.total('main')/30;
   this.world.draw(c,this.camera,ratio,this.activeStage);this.camera.applyTransform(c);this.level.render(c,this.camera,ratio);this.level.drawPortal(c,this.collectibles.mainCollected);
+  this.collectibles.drawGuidance(c,this.player,this.level.portal);
   this.collectibles.render(c,this.camera);this.checkpoints.render(c,this.camera);this.player.draw(c);this.particles.draw(c);this.camera.restoreTransform(c);
  }
 }

@@ -90,7 +90,7 @@ class GameUI {
  closeDialog(){this.returnTo==='pause'?this.pause():this.menu();}
  help(){
   this.returnTo=this.game.state==='playing'||this.dialog==='pause'?'pause':'menu';
-  this.renderDialog('help','PEQUENOS PASSOS, GRANDES CONSTELAÇÕES','Como jogar','<ul class="help-grid"><li><strong>A / D · ← / →</strong> — mover. Shift — correr.</li><li><strong>W · ↑ · Espaço</strong> — pular. Segure para saltar mais alto; solte para saltar menos.</li><li><strong>E · ✦</strong> — poder estelar após cinco fragmentos. Recarrega em seis segundos; após dez, permite um segundo salto durante a ativação.</li><li><strong>★</strong> — encontre os cinco fragmentos da fase e atravesse o portal. As cinco luzes acima dele mostram o progresso.</li><li><strong>◆</strong> — memória opcional. Encontre as seis para conhecer o nome da guardiã.</li><li><strong>Monólitos verdes</strong> — checkpoints. Cair preserva todos os fragmentos.</li><li><strong>Esc · ⏸</strong> — pausar. No celular, use as setas e ↑. O progresso é salvo neste navegador.</li></ul>',[['Voltar',()=>this.closeDialog()]]);
+  this.renderDialog('help','PEQUENOS PASSOS, GRANDES CONSTELAÇÕES','Como jogar','<ul class="help-grid"><li><strong>A / D · ← / →</strong> — mover. Shift — correr.</li><li><strong>W · ↑ · Espaço</strong> — pular. Segure para saltar mais alto; solte para saltar menos.</li><li><strong>E · ✦</strong> — poder estelar após cinco fragmentos. Recarrega em seis segundos. Com dez, permite um segundo salto. Com vinte, atrai fragmentos e aponta o caminho até o próximo ou até o portal.</li><li><strong>★</strong> — encontre os cinco fragmentos da fase e atravesse o portal. As cinco luzes acima dele mostram o progresso.</li><li><strong>◆</strong> — memória opcional. Encontre as seis para conhecer o nome da guardiã.</li><li><strong>Monólitos verdes</strong> — checkpoints. Cair preserva todos os fragmentos.</li><li><strong>Esc · ⏸</strong> — pausar. No celular, use as setas e ↑. O progresso é salvo neste navegador.</li></ul>',[['Voltar',()=>this.closeDialog()]]);
  }
  map(){
   if(this.game.state==='playing'||this.dialog==='pause')this.game.save();
@@ -110,9 +110,26 @@ class GameUI {
   this.$('star-count-text').textContent=this.game.collectibles.mainCollected+' / 5';this.$('secret-count-text').textContent=this.game.collectibles.secretsCollected+' / 1';this.updatePower();
  }
  updatePower(){
-  const p=this.game.player,b=this.$('power-status');b.disabled=!p.powerReady;b.classList.toggle('ready',p.powerReady);
-  b.setAttribute('aria-label',p.powerReady?'Ativar poder estelar':p.powerLevel?'Poder estelar recarregando':'Poder estelar bloqueado');
-  this.$('power-dots').textContent='•'.repeat(p.powerLevel);
+  const p = this.game.player;
+  const ready = p.powerReady && !p.isRespawning;
+  const remaining = Math.ceil(p.cooldown);
+  const active = p.powerActive && !p.isRespawning;
+  // Physics runs at 120 Hz. The countdown changes only once per second.
+  if (this.shownLevel === p.powerLevel && this.shownSeconds === remaining &&
+      this.shownReady === ready && this.shownActive === active) return;
+  this.shownLevel = p.powerLevel;
+  this.shownSeconds = remaining;
+  this.shownReady = ready;
+  this.shownActive = active;
+  const b = this.$('power-status');
+  b.disabled = !ready;
+  b.classList.toggle('ready',ready);
+  b.classList.toggle('activated',active);
+  const label = ready ? 'Ativar poder estelar' : !p.powerLevel ? 'Poder estelar bloqueado' :
+    remaining ? 'Poder estelar disponível em ' + remaining + ' s' : 'Aguardando retorno';
+  b.setAttribute('aria-label', label);
+  b.title = label;
+  this.$('power-dots').textContent = remaining ? remaining + 's' : '•'.repeat(p.powerLevel);
  }
 }
 window.GameUI=GameUI;

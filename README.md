@@ -34,7 +34,7 @@ Acesse `http://localhost:8000`.
 - **A/D ou ←/→:** andar.
 - **W, ↑ ou Espaço:** pular; segure para saltar mais alto.
 - **Shift:** correr.
-- **E ou ✦:** impulso estelar, desbloqueado após cinco fragmentos acumulados. Recarrega em seis segundos. A partir de dez fragmentos, permite um segundo salto no ar durante os três segundos de ativação.
+- **E ou ✦:** impulso estelar, desbloqueado após cinco fragmentos acumulados. Recarrega em seis segundos. A partir de dez fragmentos, permite um segundo salto no ar durante os três segundos de ativação. Com vinte, o pingente também atrai os fragmentos dourados dentro do círculo. Os brilhos indicam o fragmento mais próximo e ficam verdes para apontar o portal quando a fase está completa. As memórias violetas continuam escondidas.
 - **Esc ou ⏸:** pausar.
 - **Celular:** setas de movimento e botão ↑. Os controles também podem ser ativados nas configurações.
 
