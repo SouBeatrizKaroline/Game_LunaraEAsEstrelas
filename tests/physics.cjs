@@ -91,3 +91,22 @@ journal.unlocked=5;
 for(const id of [5,1,3,0,4,2])journal.records[id]={stars:['secret']};
 check(pages().filter(p=>p.got).map(p=>p.line[0]).join('')==='AURORA','six memories in story order');
 console.log(assertions+' total assertions including memory pages');
+
+
+{
+ const p=new Player(100,52);
+ const platform={x:0,y:100,w:600,h:30,moving:true,dx:2};
+ const lvl={platforms:[platform],waterZones:[]};
+ p.isGrounded=true;p.support=platform;
+ p.update(1/60,lvl);
+ assert.equal(p.stride,0);
+ p.keys.right=true;
+ p.update(1/60,lvl);
+ assert.ok(p.stride>0);
+ p.y=50;p.vy=400;p.isGrounded=false;
+ p.update(1/60,lvl);
+ assert.equal(p.landing,.16);
+ for(let i=0;i<12;i++)p.update(1/60,lvl);
+ assert.equal(p.landing,0);
+ console.log('PASS moving platform, footsteps and landing recovery');
+}
