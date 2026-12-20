@@ -100,6 +100,35 @@ const server=http.createServer((req,res)=>{const file=path.join(root,req.url==='
  check(await phone.evaluate(()=>Math.abs(gameInstance.canvas.width/gameInstance.canvas.height-innerWidth/innerHeight)<.01),'portrait viewport fills the screen');
  await phone.evaluate(async()=>{if(document.fullscreenElement)await document.exitFullscreen();});
  await phone.setViewportSize({width:844,height:390});await phone.getByRole('button',{name:'Voltar',exact:true}).click();check(await phone.getByRole('button',{name:'Retomar'}).isVisible(),'landscape pause accessible');
+ // The first read alone fails. Both writes and deletes still work.
+ const denied = await browser.newPage();
+ denied.on('pageerror', error => errors.push(error.message));
+ const slot = 'lunara.campaign.v1';
+ const originalSave = JSON.stringify({version:1,current:2,unlocked:2,completed:[0,1],records:{2:{stars:['s0'],checkpoint:'middle'}}});
+ await denied.addInitScript(({slot, originalSave}) => {
+   if (sessionStorage.getItem('seeded')) return;
+   sessionStorage.setItem('seeded','1');
+   localStorage.setItem(slot, originalSave);
+   const read = Storage.prototype.getItem;
+   Storage.prototype.getItem = function (name) {
+     if (name === slot) {
+       Storage.prototype.getItem = read;
+       throw new DOMException('Read denied', 'SecurityError');
+     }
+     return read.call(this, name);
+   };
+ }, {slot, originalSave});
+ await denied.goto(url);
+ await denied.locator('#btn-play').click();
+ await denied.getByRole('button',{name:'Entrar no capítulo'}).click();
+ await denied.keyboard.press('Escape');
+ assert.equal(await denied.evaluate(k => localStorage.getItem(k), slot), originalSave, 'protect the unread save');
+ assert.match(await denied.locator('#dialog-body').textContent(), /sessão/);
+ await denied.reload();
+ assert.ok(await denied.evaluate(() => gameInstance.progress.current === 2 && gameInstance.progress.records[2].checkpoint === 'middle'), 'the original journey returns after reload');
+ await denied.close();
+ assert.deepEqual(errors, []);
+ console.log('PASS transient read failure and recovery');
  await mobile.close();await context.close();console.log(checks+' browser assertions passed (desktop, mobile, all chapter transitions and both endings).');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>server.close());

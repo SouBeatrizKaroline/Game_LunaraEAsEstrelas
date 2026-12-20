@@ -9,9 +9,16 @@ const CHAPTERS = [
 ];
 const SAVE_KEY = 'lunara.campaign.v1', SETTINGS_KEY = 'lunara.settings.v1';
 function freshProgress() { return {version:1,unlocked:0,current:0,completed:[],records:{}}; }
+const unreadSlots = new Set();
+function readSlot(key) {
+ let raw;
+ try { raw = localStorage.getItem(key); }
+ catch { unreadSlots.add(key); return null; }
+ try { return JSON.parse(raw); } catch { return null; }
+}
 function readProgress() {
  try {
-  const d = JSON.parse(localStorage.getItem(SAVE_KEY));
+  const d = readSlot(SAVE_KEY);
   if (!d || d.version !== 1 || !Number.isInteger(d.unlocked) || d.unlocked < 0 || d.unlocked > 5) return freshProgress();
   const c = freshProgress(); c.unlocked = d.unlocked;
   c.current = Number.isInteger(d.current) ? Math.max(0,Math.min(c.unlocked,d.current)) : 0;
@@ -21,7 +28,15 @@ function readProgress() {
   } return c;
  } catch { return freshProgress(); }
 }
-function persist(key,value) { try {localStorage.setItem(key,JSON.stringify(value));return true;} catch {return false;} }
+function persist(key,value) {
+ try {
+  // A new campaign may have started while the old one was unreadable.
+  if (unreadSlots.has(key) && localStorage.getItem(key) !== null) return false;
+  unreadSlots.delete(key);
+  localStorage.setItem(key,JSON.stringify(value));
+  return true;
+ } catch {return false;}
+}
 Level.prototype.init = function(stage=0) {
  this.stage=stage; this.chapter=CHAPTERS[stage]; this.platforms=[]; this.waterZones=[]; this.decorativeProps=[]; this.collectiblesData=[]; this.time=0;
  const ground=(x,w,y=820)=>this.addPlatform(x,y,w,1100-y,false,'grass');

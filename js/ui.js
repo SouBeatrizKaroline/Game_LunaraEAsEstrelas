@@ -31,7 +31,7 @@ class GameUI {
   });
  }
  loadSettings(){
-  let saved;try{saved=JSON.parse(localStorage.getItem(SETTINGS_KEY));}catch{}
+  const saved=readSlot(SETTINGS_KEY);
   const s={...CONFIG.SETTINGS_DEFAULT,touchControls:matchMedia('(pointer: coarse)').matches};
   if(saved&&typeof saved==='object'){
    for(const key of ['screenShake','reduceMotion','highContrast','touchControls'])if(typeof saved[key]==='boolean')s[key]=saved[key];
@@ -61,7 +61,10 @@ class GameUI {
   const saved=Object.keys(this.game.progress.records).length>0;
   this.$('btn-continue').classList.toggle('hidden',!saved);this.$('btn-play').classList.toggle('btn-secondary',saved);this.$('btn-play').classList.toggle('btn-primary',!saved);
   this.$('btn-play').textContent=saved?'Nova jornada':'Começar jornada';
-  this.$('menu-progress').textContent=saved?this.game.progress.completed.length+' / 6 capítulos restaurados · progresso salvo neste navegador':'Uma aventura sem pressa. Nenhuma vida para perder.';
+  this.$('menu-progress').textContent=unreadSlots.has(SAVE_KEY)
+   ? 'Não foi possível ler a jornada anterior. O novo progresso fica apenas nesta sessão.'
+   : !this.game.saveAvailable ? 'O progresso recente fica apenas nesta sessão.'
+   : saved?this.game.progress.completed.length+' / 6 capítulos restaurados · progresso salvo neste navegador':'Uma aventura sem pressa. Nenhuma vida para perder.';
   this.$(saved?'btn-continue':'btn-play').focus();
  }
  renderDialog(kind,eyebrow,title,body,actions){

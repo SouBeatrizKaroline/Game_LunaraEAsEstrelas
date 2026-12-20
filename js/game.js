@@ -60,7 +60,7 @@ class Game {
   this.progress.current=this.nextStage ?? this.activeStage;this.saveAvailable=persist(SAVE_KEY,this.progress);
  }
  start(stage=this.progress.current,reset=false){
-  if(reset){this.progress=freshProgress();persist(SAVE_KEY,this.progress);stage=0;}if(stage>this.progress.unlocked)return;
+  if(reset){this.progress=freshProgress();this.saveAvailable=persist(SAVE_KEY,this.progress);stage=0;}if(stage>this.progress.unlocked)return;
   this.journeyOpen=true;this.loadStage(stage);this.ui.chapter(stage);window.soundEngine.unlock();window.soundEngine.startMusic();
  }
  enter(){this.clearInput();this.state='playing';this.ui.hideOverlays();this.ui.showGameplay(true);this.ui.update();this.save();}
