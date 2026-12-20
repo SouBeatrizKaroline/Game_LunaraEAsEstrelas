@@ -19,7 +19,23 @@ const server=http.createServer((req,res)=>{const file=path.join(root,req.url==='
  await page.getByRole('button',{name:'Retomar'}).click();
  const box=await page.locator('#btn-touch-right').boundingBox();await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();check(await page.evaluate(()=>gameInstance.player.keys.right),'pointer starts movement');
  await page.mouse.move(700,300);await page.mouse.up();check(!await page.evaluate(()=>gameInstance.player.keys.right),'captured pointer releases outside button');
+ await page.keyboard.down('ShiftLeft');await page.keyboard.down('ShiftRight');await page.keyboard.up('ShiftLeft');
+ check(await page.evaluate(()=>gameInstance.player.keys.run),'right Shift still runs after releasing left Shift');
+ await page.keyboard.up('ShiftRight');
+ check(await page.evaluate(()=>!gameInstance.player.keys.run),'last Shift stops running');
  await page.keyboard.down('a');await page.keyboard.down('ArrowLeft');await page.keyboard.up('a');check(await page.evaluate(()=>gameInstance.player.keys.left),'simultaneous aliases remain held');await page.keyboard.up('ArrowLeft');
+ await page.keyboard.down('d');
+ await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();
+ const rotated=await page.evaluate(()=>{
+   const g=gameInstance;
+   g.input('touch-jump',true);g.input('touch-jump',false);
+   window.dispatchEvent(new Event('resize'));
+   return g.player.keys.right&&!g.held.has('touch-right')&&!g.player.keys.jumpPressed&&!g.player.buffer;
+ });
+ check(rotated,'resize discards old touch and jump buffer but preserves keyboard');
+ await page.keyboard.up('d');
+ check(await page.evaluate(()=>!gameInstance.player.keys.right),'keyboard release stops motion during old capture');
+ await page.mouse.up();
  await page.evaluate(()=>{window.dispatchEvent(new Event('blur'));});check(await page.evaluate(()=>gameInstance.state)==='paused','blur pauses and releases input');await page.getByRole('button',{name:'Retomar'}).click();
  for(let stage=0;stage<6;stage++){
   check(await page.evaluate(()=>gameInstance.activeStage)===stage,'correct chapter '+stage);

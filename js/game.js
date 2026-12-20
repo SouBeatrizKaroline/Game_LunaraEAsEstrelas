@@ -5,7 +5,11 @@ class Game {
   this.level=new Level();this.player=new Player(100,772);this.particles=new ParticleSystem();this.world=new World();
   this.camera=new Camera(CONFIG.VIEWPORT.WIDTH,CONFIG.VIEWPORT.HEIGHT,CONFIG.WORLD.WIDTH,CONFIG.WORLD.HEIGHT);
   this.collectibles=new CollectiblesManager();this.checkpoints=new CheckpointManager();this.ui=new GameUI(this);
-  this.loadStage(0);this.ui.menu();this.bindKeys();this.resize();window.addEventListener('resize',()=>this.resize());
+  this.loadStage(0);this.ui.menu();this.bindKeys();this.resize();
+  window.addEventListener('resize',()=>{
+   this.releaseScreenInput();
+   this.resize();
+  });
   window.addEventListener('blur',()=>{this.clearInput();if(this.state==='playing')this.ui.pause();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){this.clearInput();this.save();if(this.state==='playing')this.ui.pause();}});
   window.addEventListener('pagehide',()=>this.save());requestAnimationFrame(t=>this.loop(t));
@@ -66,14 +70,26 @@ class Game {
   this.nextStage=Math.min(5,this.activeStage+1);
   this.save();window.soundEngine.playVictory();if(this.activeStage===5)this.ui.ending();else this.ui.completed();
  }
- clearInput(){this.ui?.releaseTouches?.();this.held?.clear();if(this.player){this.player.keys={};this.player.buffer=0;}}
+ releaseScreenInput(){
+  this.ui.releaseTouches();
+  for(const key of [...this.held])if(key.startsWith('touch-'))this.input(key,false);
+  if(this.touchJumpPending&&!this.player.keys.jump){
+   this.player.keys.jumpPressed=false;
+   this.player.buffer=0;
+   this.touchJumpPending=false;
+  }
+ }
+ clearInput(){this.touchJumpPending=false;this.ui?.releaseTouches?.();this.held?.clear();if(this.player){this.player.keys={};this.player.buffer=0;}}
  input(token,down){
   const jump=['w','arrowup',' ','touch-jump'],wasJump=[...this.held].some(k=>jump.includes(k));
   if(down)this.held.add(token);else this.held.delete(token);
   this.player.keys.left=['a','arrowleft','touch-left'].some(k=>this.held.has(k));
   this.player.keys.right=['d','arrowright','touch-right'].some(k=>this.held.has(k));
-  this.player.keys.jump=jump.some(k=>this.held.has(k));this.player.keys.run=this.held.has('shift')||this.held.has('touch-run');
-  if(!wasJump&&this.player.keys.jump&&this.state==='playing')this.player.keys.jumpPressed=true;
+  this.player.keys.jump=jump.some(k=>this.held.has(k));this.player.keys.run=['shift','ShiftLeft','ShiftRight','touch-run'].some(k=>this.held.has(k));
+  if(!wasJump&&this.player.keys.jump&&this.state==='playing'){
+   this.touchJumpPending=token==='touch-jump';
+   this.player.keys.jumpPressed=true;
+  }
  }
  bindKeys(){
   addEventListener('keydown',e=>{
@@ -81,9 +97,9 @@ class Game {
    if(k==='escape'&&!e.repeat){if(this.state==='playing')this.ui.pause();else if(this.ui.dialog==='pause')this.enter();else if(this.ui.dialog==='settings'||this.ui.dialog==='help')this.ui.closeDialog();return;}
    if(this.state!=='playing')return;
    if(['arrowleft','arrowright','arrowup',' ','a','d','w','shift','e'].includes(k))e.preventDefault();
-   if(k==='e'&&!e.repeat)this.player.useStarPower();if(!e.repeat)this.input(k,true);
+   if(k==='e'&&!e.repeat)this.player.useStarPower();if(!e.repeat)this.input(k==='shift'&&e.code?e.code:k,true);
   });
-  addEventListener('keyup',e=>this.input(e.key.toLowerCase(),false));
+  addEventListener('keyup',e=>this.input(e.key==='Shift'&&e.code?e.code:e.key.toLowerCase(),false));
  }
  step(dt){
   this.level.update(dt);this.player.update(dt,this.level);
