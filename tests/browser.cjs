@@ -42,6 +42,12 @@ const server=http.createServer((req,res)=>{const file=path.join(root,req.url==='
   }
   await page.evaluate(()=>{const g=gameInstance;g.player.isRespawning=false;g.player.x=2291;g.player.y=772;g.player.vx=g.player.vy=0;g.step(1/120);});
   check(await page.evaluate(()=>gameInstance.progress.completed.includes(gameInstance.activeStage)),'completion saved '+stage);
+  check(await page.evaluate(()=>{
+    const g=gameInstance;
+    window.dispatchEvent(new Event('pagehide'));
+    const saved=JSON.parse(localStorage.getItem('lunara.campaign.v1'));
+    return saved.current===Math.min(g.activeStage+1,5)&&saved.records[g.activeStage].stars.length>=5;
+  }),'pagehide between chapters keeps stars and targets the next chapter');
   if(stage<5){await page.getByRole('button',{name:'Próximo capítulo'}).click();await page.getByRole('button',{name:'Entrar no capítulo'}).click();}
  }
  check(await page.locator('#dialog-title').textContent()==='Aurora volta a brilhar','complete memory ending');

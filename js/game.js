@@ -30,7 +30,7 @@ class Game {
   c.shakeOffsetX = c.shakeOffsetY = c.shakeIntensity = 0;
  }
  loadStage(stage){
-  this.clearInput();this.activeStage=stage;this.level.init(stage);this.player=new Player(100,772);this.particles=new ParticleSystem();
+  this.clearInput();this.activeStage=stage;this.nextStage=null;this.level.init(stage);this.player=new Player(100,772);this.particles=new ParticleSystem();
   this.collectibles.init(this.level.collectiblesData);this.checkpoints.init(this.level.checkpointsData);
   const record=this.progress.records[stage];
   if(record){
@@ -52,7 +52,8 @@ class Game {
   // Menu dialogs pause the backdrop too. It is not the chapter being played.
   if(!this.journeyOpen||!this.collectibles.stars.length||this.state==='menu')return;
   this.progress.records[this.activeStage]={stars:this.collectibles.stars.filter(s=>s.collected).map(s=>s.id),checkpoint:this.checkpoints.activeCheckpoint?.id||'start'};
-  this.progress.current=this.activeStage;this.saveAvailable=persist(SAVE_KEY,this.progress);
+  // Keep writing the finished chapter's stars while the next one is still a title card.
+  this.progress.current=this.nextStage ?? this.activeStage;this.saveAvailable=persist(SAVE_KEY,this.progress);
  }
  start(stage=this.progress.current,reset=false){
   if(reset){this.progress=freshProgress();persist(SAVE_KEY,this.progress);stage=0;}if(stage>this.progress.unlocked)return;
@@ -62,6 +63,7 @@ class Game {
  complete(){
   if(this.state!=='playing')return;this.clearInput();this.state='transition';
   this.progress.completed=[...new Set([...this.progress.completed,this.activeStage])];this.progress.unlocked=Math.max(this.progress.unlocked,Math.min(5,this.activeStage+1));
+  this.nextStage=Math.min(5,this.activeStage+1);
   this.save();window.soundEngine.playVictory();if(this.activeStage===5)this.ui.ending();else this.ui.completed();
  }
  clearInput(){this.ui?.releaseTouches?.();this.held?.clear();if(this.player){this.player.keys={};this.player.buffer=0;}}

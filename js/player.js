@@ -53,7 +53,34 @@ class Player {
   const wet=level.waterZones.some(w=>this.x+this.width>w.x&&this.x<w.x+w.w&&this.y+this.height>w.y+8);
   if(wet||this.y>CONFIG.WORLD.DEATH_PIT_Y)level.triggerHazardRespawn(this,window.gameInstance.particles,window.soundEngine);
  }
- pulsePendantOnCollect(){this.pendant=.6;}
+ pulsePendantOnCollect(memory=false){this.pendant=.6;this.memoryGlow=memory;}
+ drawPendantLight(ctx,reduce){
+  if(!this.powerActive&&!this.pendant)return;
+  ctx.save();
+  const ink=this.pendant&&this.memoryGlow?'#deb6ff':'#ffe197';
+  ctx.translate(2,5);ctx.strokeStyle=ctx.fillStyle=ink;
+  if(this.powerActive){
+   const radius=this.powerLevel>=3?this.attractionRadius:31;
+   ctx.lineWidth=1.5;
+   ctx.globalAlpha=.55;
+   ctx.beginPath();ctx.arc(0,0,radius,-Math.PI/2,-Math.PI/2+Math.PI*2*this.powerTime/3);ctx.stroke();
+   for(let k=0;k<3;k++){
+    const a=k*Math.PI*2/3+(reduce?0:this.anim*2.8);
+    ctx.save();ctx.translate(Math.cos(a)*radius,Math.sin(a)*radius);ctx.rotate(Math.PI/4);
+    ctx.fillRect(-2.5,-2.5,5,5);ctx.restore();
+   }
+  }
+  if(this.pendant&&!reduce){
+   const u=1-this.pendant/.6;
+   ctx.globalAlpha=(1-u)*.95;
+   for(let j=0;j<6;j++){
+    const a=j*Math.PI/3+u*.6,r=9+28*(1-(1-u)**2);
+    const x=Math.cos(a)*r,y=Math.sin(a)*r;
+    ctx.fillRect(x-1,y-4,2,8);ctx.fillRect(x-3,y-1,6,2);
+   }
+  }
+  ctx.restore();
+ }
  draw(ctx){
   if(this.isRespawning)return;
   const reduce=window.gameSettings?.reduceMotion, air=!this.isGrounded;
@@ -88,7 +115,8 @@ class Player {
   ctx.restore();
   // The jewel swings with the stride, then settles as its light fades.
   ctx.translate(stride*1.5,reduce?0:-Math.sin(this.pendant*Math.PI/.6)*2);
-  ctx.fillStyle='#ffd15c';ctx.shadowColor='#ffe49a';ctx.shadowBlur=this.pendant>0||this.powerActive?20:5;
+  this.drawPendantLight(ctx,reduce);
+  ctx.fillStyle=this.pendant&&this.memoryGlow?'#deb6ff':'#ffd15c';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=this.pendant>0||this.powerActive?20:5;
   ctx.beginPath();ctx.moveTo(2,0);ctx.lineTo(6,5);ctx.lineTo(2,10);ctx.lineTo(-2,5);ctx.closePath();ctx.fill();ctx.restore();
  }
 }

@@ -66,7 +66,7 @@ class StarCollectible {
         this.isFlyingToPlayer = false;
         particles.spawnStarBurst(targetX, targetY, this.isSecret);
         sound.playCollect(this.isSecret);
-        player.pulsePendantOnCollect();
+        player.pulsePendantOnCollect(this.isSecret);
         if (onCollectCallback) onCollectCallback(this);
       }
       return;
